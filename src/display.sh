@@ -9,7 +9,7 @@ set -Eeuo pipefail
 : "${LOSSY:="N"}"             # Lossy VNC compression
 : "${VNC_PORT:="5900"}"       # VNC port
 : "${RENDERNODE:=""}"         # Render node
-: "${VRAM_SIZE:="4G"}"        # VirtIO GPU memory budget
+: "${VRAM_SIZE:="16G"}"        # VirtIO GPU memory budget
 
 # Sanitize variables
 VGA=$(strip "$VGA")
