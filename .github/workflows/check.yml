@@ -15,6 +15,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Run ShellCheck
+        id: shellcheck
         uses: ludeeus/action-shellcheck@00b27aa7cb85167568cb48a3838b75f4265f2bca
         env:
           SHELLCHECK_OPTS: >-
@@ -25,27 +26,38 @@ jobs:
             -e SC2153
             -e SC2317
       - name: Lint Dockerfile
+        id: dockerfile
         uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: Dockerfile
           ignore: DL3006,DL3008,DL3067
           failure-threshold: warning
       - name: Validate XML
+        id: xml
         uses: action-pack/valid-xml@2b75f0f5861c01f329e0c15530e052fd83a8b19c # v1
         with:
           path: assets
           file-endings: .xml
       - name: Validate JSON and YAML files
+        id: yaml
         uses: GrantBirki/json-yaml-validate@9dbc6e6ff950c53200156e8afbc16ef1355f1c8d # v5
       - name: Write run report
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
+          SHELLCHECK_STATUS: ${{ steps.shellcheck.outcome }}
+          DOCKERFILE_STATUS: ${{ steps.dockerfile.outcome }}
+          XML_STATUS: ${{ steps.xml.outcome }}
+          YAML_STATUS: ${{ steps.yaml.outcome }}
         run: |
           {
             echo '## Maintenance validation report'
             echo
-            echo "Result: ${JOB_STATUS}"
-            echo 'Checks: shell syntax, Dockerfile lint, XML, JSON, and YAML validation.'
+            echo "Overall result: ${JOB_STATUS}"
+            echo "- ShellCheck: ${SHELLCHECK_STATUS:-not-run}"
+            echo "- Dockerfile lint: ${DOCKERFILE_STATUS:-not-run}"
+            echo "- XML validation: ${XML_STATUS:-not-run}"
+            echo "- JSON/YAML validation: ${YAML_STATUS:-not-run}"
+            echo 'See failed step logs for diagnostic details; no automatic fixes are applied.'
             echo 'No AI inference, repository writes, or secrets are used.'
           } >> "$GITHUB_STEP_SUMMARY"
